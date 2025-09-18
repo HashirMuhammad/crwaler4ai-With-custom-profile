@@ -1,0 +1,20 @@
+[
+    {
+        "selected_profile": "LTD - VAT, employees, international ops",
+        "reasoning": "The content from the website indicates that Eruptiv is a company offering software-as-a-service (SaaS) solutions for recruitment websites. The mention of a 'fixed monthly fee' and the nature of the services suggest a structured business model typical of a limited company. The services are cloud-based and deployable to multiple locations, indicating international operations. The website does not explicitly mention VAT registration, but given the structured nature and international scope, it is reasonable to assume VAT registration. The company likely has employees given the complexity and scope of services offered.",
+        "confidence_score": 85,
+        "business_type": "Limited Company",
+        "vat_status": "Assumed VAT registered",
+        "employee_count": "Likely has employees",
+        "location": "International operations",
+        "key_indicators": [
+            "Software-as-a-service (SaaS) business model",
+            "Fixed monthly fee",
+            "Cloud-based, scalable platform",
+            "Deployable to multiple locations",
+            "International operations"
+        ],
+        "pages_analyzed": 1,
+        "error": false
+    }
+]
