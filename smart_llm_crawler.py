@@ -8,6 +8,7 @@ import asyncio
 import os
 import json
 import sys
+import time
 from datetime import datetime
 from pathlib import Path
 from crawl4ai import AsyncWebCrawler, BrowserConfig, CrawlerRunConfig, LLMExtractionStrategy, LLMConfig
@@ -40,7 +41,7 @@ async def read_urls_from_file(filename="urls.txt"):
                     urls.append(line)
         return urls
     except FileNotFoundError:
-        print(f" File not found: {filename}")
+        print(f"File not found: {filename}")
         return []
 
 async def read_profiles_from_file(filename="profiles.txt"):
@@ -54,7 +55,7 @@ async def read_profiles_from_file(filename="profiles.txt"):
                     profiles.append(line)
         return profiles
     except FileNotFoundError:
-        print(f" File not found: {filename}")
+        print(f"File not found: {filename}")
         return []
 
 async def get_all_links_from_site(crawler, base_url):
@@ -174,7 +175,7 @@ async def ask_ai_which_pages_to_crawl(crawler, base_url, all_links, profiles):
         return None
 
 async def crawl_recommended_pages(crawler, base_url, recommended_pages):
-    """Crawl the pages recommended by AI"""
+    """Crawl the pages recommended by AI using multi-threading"""
     all_content = []
     
     # Always crawl main page first
@@ -190,19 +191,68 @@ async def crawl_recommended_pages(crawler, base_url, recommended_pages):
     except Exception as e:
         print(f"    Error crawling main page: {e}")
     
-    # Crawl AI-recommended pages
-    for page_url in recommended_pages:
-        print(f"   Crawling AI-recommended page: {page_url}")
+    # Multi-threaded crawling of AI-recommended pages
+    if recommended_pages:
+        print(f"   Multi-threading {len(recommended_pages)} AI-recommended pages...")
         try:
-            result = await crawler.arun(page_url)
-            if result.success:
-                all_content.append({
-                    'url': page_url,
-                    'content': result.markdown,
-                    'title': 'AI-Recommended Page'
-                })
+            from crawl4ai import MemoryAdaptiveDispatcher
+            
+            # Use Crawl4AI's built-in parallel processing
+            crawl_config = CrawlerRunConfig(cache_mode="enabled")
+            
+            # Create dispatcher for intelligent resource management
+            dispatcher = MemoryAdaptiveDispatcher(
+                memory_threshold_percent=85.0,
+                max_session_permit=min(len(recommended_pages), 5),  # Max 5 concurrent pages
+                check_interval=1.0
+            )
+            
+            print(f"   Starting parallel crawl of {len(recommended_pages)} pages...")
+            start_parallel = time.time()
+            
+            # Crawl all recommended pages in parallel
+            results = await crawler.arun_many(
+                urls=recommended_pages,
+                config=crawl_config,
+                dispatcher=dispatcher
+            )
+            
+            parallel_time = time.time() - start_parallel
+            successful_crawls = 0
+            
+            for result in results:
+                if result.success:
+                    all_content.append({
+                        'url': result.url,
+                        'content': result.markdown,
+                        'title': 'AI-Recommended Page'
+                    })
+                    successful_crawls += 1
+                else:
+                    print(f"    Failed to crawl {result.url}: {result.error_message}")
+            
+            # Calculate speedup
+            estimated_sequential_time = len(recommended_pages) * 3  # Estimate 3 seconds per page
+            speedup = estimated_sequential_time / parallel_time if parallel_time > 0 else 1
+            
+            print(f"   Parallel crawling completed: {successful_crawls}/{len(recommended_pages)} pages in {parallel_time:.1f}s")
+            print(f"   Estimated speedup: {speedup:.1f}x faster than sequential")
+                        
         except Exception as e:
-            print(f"    Error crawling {page_url}: {e}")
+            print(f"    Parallel crawling failed ({e}), falling back to sequential...")
+            # Fallback to sequential crawling
+            for page_url in recommended_pages:
+                print(f"   Crawling AI-recommended page: {page_url}")
+                try:
+                    result = await crawler.arun(page_url)
+                    if result.success:
+                        all_content.append({
+                            'url': page_url,
+                            'content': result.markdown,
+                            'title': 'AI-Recommended Page'
+                        })
+                except Exception as page_error:
+                    print(f"    Error crawling {page_url}: {page_error}")
     
     return all_content
 

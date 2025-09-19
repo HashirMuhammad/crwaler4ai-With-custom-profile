@@ -1,14 +1,28 @@
-Agrariër met eigen onderneming 
-Concern van vennootschappen
-DGA met BV met personeel
-DGA met BV zonder (overig) personeel
-Internationaal werknemer
-Man/vrouw firma
-Overheid 
-Verenigingen en stichtingen
-(vermogende) Particulier met kinderen 
-(vermogende) Particulier zonder kinderen 
-IB-onderneming met personeel
-ZZP
-btw-vrijgestelde ondernemer
-Lonenklant
+# Client Profiles for Crawling
+# Each profile represents a different type of client or business structure
+
+# to run copy these to profiles.txt
+
+All - picks up on every news item
+Charity - VAT, assets, employees, UK
+Charity - non VAT, assets, employees, UK
+H&W partnership - family, VAT, UK
+LTD - VAT, No Employees, No Personal Service Co.
+LTD - VAT, employees, UK
+LTD - VAT, employees, international ops
+LTD - non VAT, employees, UK
+LTD - non VAT, employees, international ops
+LTD - non VAT, no employees, international ops
+LTD company - no VAT, no employees
+Limited Company + Private client - VAT reg, employees
+Non dom client - family, non VAT
+Partnership - VAT, employees, UK
+Personal serv. co. - IR35, VAT, no assets, UK
+Personal serv. co. - IR35, non VAT, no assets
+Private client - family, non VAT, UK
+Private client - family, non VAT, no employees, international ops
+Self Employed - VAT, employees
+Self employed - family, VAT, no employees, UK
+Self employed - single, VAT, no employees, UK
+
+
