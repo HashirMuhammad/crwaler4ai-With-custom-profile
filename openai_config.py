@@ -1,7 +1,7 @@
 # OpenAI Configuration for Crawl4AI
 # This file contains your OpenAI API key for LLM extraction features
 
-OPENAI_API_KEY = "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"
+OPENAI_API_KEY = "key"
 
 # LLM Configuration for extraction
 LLM_CONFIG = {
